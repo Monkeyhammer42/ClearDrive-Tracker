@@ -1,5 +1,5 @@
 import { DoseEntry, SelfCheck, Settings } from "@/lib/store";
-import { differenceInHours, differenceInMinutes, parseISO } from "date-fns";
+import { differenceInHours, parseISO } from "date-fns";
 
 export type CautionStatus = 
   | "clear" 
@@ -59,9 +59,12 @@ export function getCautionStatus(
   const doseTime = parseISO(lastDose.timestamp);
   const hoursSinceDose = differenceInHours(now, doseTime);
   
-  // Determine window based on type
-  const windowHours = 
-    lastDose.productType === "Vaporised Flower" 
+  // Determine window based on route
+  // flower -> inhaled
+  // oil, capsule, other -> oral (conservative)
+  const isInhaled = lastDose.route === 'flower';
+  
+  const windowHours = isInhaled
       ? settings.inhaledWindowHours 
       : settings.oralWindowHours;
 

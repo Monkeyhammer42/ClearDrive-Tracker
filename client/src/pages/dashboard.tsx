@@ -2,7 +2,7 @@ import { useStore } from "@/lib/store";
 import { getCautionStatus } from "@/lib/impairment-logic";
 import { format, parseISO } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertTriangle, CheckCircle, Ban, Clock } from "lucide-react";
+import { AlertTriangle, CheckCircle, Ban, Clock, Leaf, Pill, Droplet, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
@@ -10,6 +10,17 @@ export default function Dashboard() {
   const status = getCautionStatus(doses, checks, settings);
 
   const recentDoses = doses.slice(0, 5);
+
+  const getIcon = (route: string) => {
+    switch(route) {
+      case 'flower': return Leaf;
+      case 'oil': return Droplet;
+      case 'capsule': return Pill;
+      default: return HelpCircle;
+    }
+  };
+
+  const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -64,27 +75,41 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="space-y-3">
-            {recentDoses.map((dose) => (
-              <div key={dose.id} className="flex gap-4 p-3 rounded-lg border bg-card hover:bg-muted/20 transition-colors">
-                <div className="mt-1">
-                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                    <Clock className="h-4 w-4" />
+            {recentDoses.map((dose) => {
+              const Icon = getIcon(dose.route);
+              return (
+                <div key={dose.id} className="flex gap-4 p-3 rounded-lg border bg-card hover:bg-muted/20 transition-colors">
+                  <div className="mt-1">
+                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <span className="font-medium text-foreground">
+                        {dose.productName || capitalize(dose.route)}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {format(parseISO(dose.timestamp), "MMM d, h:mm a")}
+                      </span>
+                    </div>
+                    <div className="text-sm text-muted-foreground mt-0.5">
+                      {dose.quantity}{dose.quantityUnit} 
+                      {dose.thcStrength && ` • ${dose.thcStrength}${dose.route === 'flower' ? '%' : 'mg/unit'}`}
+                      {dose.cbdMg ? ` • CBD: ${dose.cbdMg}mg` : ''}
+                    </div>
+                     {dose.estimatedThcMg && (
+                        <div className="text-xs text-muted-foreground/70 mt-0.5">
+                          Est. ~{dose.estimatedThcMg}mg THC
+                        </div>
+                      )}
+                    {dose.notes && (
+                      <p className="text-xs text-muted-foreground/80 mt-1 italic">"{dose.notes}"</p>
+                    )}
                   </div>
                 </div>
-                <div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-medium text-foreground">{dose.productType}</span>
-                    <span className="text-xs text-muted-foreground">{format(parseISO(dose.timestamp), "MMM d, h:mm a")}</span>
-                  </div>
-                  <div className="text-sm text-muted-foreground mt-0.5">
-                    {dose.thc} {dose.cbd ? `• CBD: ${dose.cbd}` : ''}
-                  </div>
-                  {dose.notes && (
-                    <p className="text-xs text-muted-foreground/80 mt-1 italic">"{dose.notes}"</p>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

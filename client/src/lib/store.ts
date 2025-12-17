@@ -2,14 +2,18 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
 
-export type ProductType = 'Oil' | 'Vaporised Flower' | 'Capsule' | 'Other';
+export type RouteOfAdministration = 'flower' | 'oil' | 'capsule' | 'other';
 
 export interface DoseEntry {
   id: string;
   timestamp: string; // ISO string
-  productType: ProductType;
-  thc?: string; // string to allow "unknown" or free text if needed, though number preferred for logging
-  cbd?: string;
+  route: RouteOfAdministration;
+  productName?: string;
+  thcStrength?: number; // % for flower OR mg/unit for oils/caps
+  quantity: number; // grams, ml, or capsule count depending on route
+  quantityUnit: 'g' | 'ml' | 'caps';
+  estimatedThcMg?: number;
+  cbdMg?: number;
   notes?: string;
 }
 
@@ -76,7 +80,7 @@ export const useStore = create<AppState>()(
       }
     }),
     {
-      name: 'clearDrive-storage', // unique name
+      name: 'clearDrive-storage-v2', // unique name
       storage: createJSONStorage(() => localStorage),
     }
   )
